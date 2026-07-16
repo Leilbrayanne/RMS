@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏢</text></svg>" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    
+    <!-- SEO Best Practices Metadata -->
+    <title>REMS | Premium Real Estate Management & Operations Suite</title>
+    <meta name="description" content="A state-of-the-art Real Estate Management System (REMS) designed for sleek asset logging, tenant lease analytics, Kanban repairs management, and ledger accounting." />
+    <meta name="keywords" content="Real Estate Management System, REMS, Landlord Software, Tenant Portal, Lease Management, Repair Kanban, Finance Ledger, React Vite" />
+    <meta name="author" content="Nexus Group Holdings" />
+
+    <!-- Google Fonts Preconnect and Links -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+    <style>
+      /* Embedded loading splash screen */
+      #loading-splash {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        background-color: #07090e;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+        transition: opacity 0.5s ease-out;
+        font-family: 'Outfit', sans-serif;
+      }
+
+      .splash-spinner {
+        width: 60px;
+        height: 60px;
+        border: 4px solid rgba(99, 102, 241, 0.1);
+        border-top: 4px solid #6366f1;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        margin-bottom: 24px;
+        box-shadow: 0 0 20px rgba(99, 102, 241, 0.2);
+      }
+
+      .splash-logo {
+        font-size: 32px;
+        font-weight: 800;
+        background: linear-gradient(135deg, #6366f1, #06b6d4);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        letter-spacing: -0.03em;
+        margin-bottom: 8px;
+        opacity: 0;
+        animation: fadeInText 0.8s forwards 0.2s;
+      }
+
+      .splash-subtitle {
+        color: #94a3b8;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.15em;
+        font-weight: 500;
+        opacity: 0;
+        animation: fadeInText 0.8s forwards 0.4s;
+      }
+
+      @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+      }
+
+      @keyframes fadeInText {
+        to { opacity: 1; transform: translateY(0); }
+        from { opacity: 0; transform: translateY(10px); }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Premium Loader -->
+    <div id="loading-splash">
+      <div class="splash-spinner"></div>
+      <div class="splash-logo">REMS</div>
+      <div class="splash-subtitle">Real Estate Management Suite</div>
+    </div>
+
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+
+    <script>
+      // Automatically fade out loader when app resources mount
+      window.addEventListener('load', () => {
+        const splash = document.getElementById('loading-splash');
+        if (splash) {
+          splash.style.opacity = '0';
+          setTimeout(() => {
+            splash.remove();
+          }, 500);
+        }
+      });
+    </script>
+  </body>
+</html>

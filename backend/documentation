@@ -1,0 +1,361 @@
+A complete SRS-style report is drafted below, following your table of contents and staying consistent with the content in your existing documentation.[1]
+
+***
+
+## 1. Introduction
+
+The Real Estate Management System (REMS) is a comprehensive cloud-based, multi-tenant platform designed to streamline property management operations, facilitate tenant–landlord interactions, automate rent collection, and support efficient maintenance tracking. It targets residential and commercial property portfolios and provides web and mobile access to all stakeholders.[1]
+
+### 1.1 Purpose of the System  
+The purpose of REMS is to provide a centralized, secure, and scalable system that digitizes end‑to‑end real estate management workflows, from property listing to lease termination. It aims to reduce manual work, minimize errors, and improve transparency between tenants, landlords, property managers, and administrators.[1]
+
+### 1.2 Problem Statement  
+Traditional real estate management relies heavily on spreadsheets, manual communication, and fragmented tools, which leads to delayed rent collection, poor maintenance tracking, and limited visibility into financial performance. Stakeholders face challenges coordinating payments, leases, and support across multiple channels, resulting in inefficiencies and customer dissatisfaction.[1]
+
+### 1.3 Objectives and Goals  
+- Simplify property management workflows such as property onboarding, tenant screening, lease creation, and renewals.[1]
+- Automate rent collection and payment tracking with integrated digital payment methods.[1]
+- Streamline maintenance request handling, vendor assignment, and work order tracking.[1]
+- Provide real-time analytics and reporting for financial and operational insights.[1]
+- Ensure secure, compliant handling of user and transaction data.[1]
+- Enable seamless communication among tenants, landlords, property managers, and admins.[1]
+
+### 1.4 Target Users & Stakeholders  
+- Tenants: Individuals or organizations renting residential or commercial properties.[1]
+- Landlords: Property owners who list and rent out properties.[1]
+- Property Managers: Professionals managing daily operations on behalf of landlords.[1]
+- System Administrators: Platform operators responsible for configuration, user management, and compliance.[1]
+
+### 1.5 Definitions, Acronyms, and Abbreviations  
+- REMS: Real Estate Management System.[1]
+- SaaS: Software as a Service.[1]
+- MFA: Multi-Factor Authentication.[1]
+- JWT: JSON Web Token.[1]
+- API: Application Programming Interface.[1]
+- MOMO / OM: Mobile Money and Orange Money payment services.[1]
+
+### 1.6 Document Overview  
+This document describes the system’s business context, architecture, user roles, functional and non-functional requirements, API specifications, technology stack, testing strategy, deployment, and maintenance approach. It serves as a contract between stakeholders and the development team and as a baseline for implementation and testing.[1]
+
+***
+
+## 2. Overall System Description
+
+REMS is a multi-tenant SaaS platform that exposes web and mobile applications backed by a microservices architecture. It centralizes user management, property and lease management, payments, and maintenance workflows in one ecosystem.[1]
+
+### 2.1 System Overview  
+Users access the platform via a web or mobile interface that communicates with backend services through an API Gateway. Each core business domain (users, properties, leases, payments, maintenance) is handled by an independent microservice with its own data store.[1]
+
+### 2.2 Business Context  
+The system supports landlords and property managers who manage multiple properties and units, and tenants who require easy rent payment and maintenance interaction. It also provides administrators with tools to configure the platform, manage users, and ensure security and compliance.[1]
+
+### 2.3 System Features Summary  
+Key capabilities include user registration and authentication, property and unit management, lease creation and tracking, tenant applications, digital rent payments, maintenance request handling, notifications, and analytics dashboards. These features are exposed via role-specific interfaces and APIs.[1]
+
+### 2.4 Assumptions and Dependencies  
+- Users have internet access and compatible web/mobile devices.[1]
+- External payment gateways (MOMO, OM, Stripe, PayPal) are available and properly configured.[1]
+- Email/SMS/push notification providers (SendGrid/AWS SES, Twilio, Firebase Cloud Messaging) are reachable.[1]
+
+### 2.5 Constraints and Limitations  
+- Availability depends on third‑party payment and messaging providers.[1]
+- Compliance requirements (e.g., data protection laws) may constrain data storage locations and retention policies.[1]
+
+### 2.6 Future Enhancements (Roadmap)  
+Planned improvements include advanced analytics, AI‑assisted pricing or risk scoring, extended mobile features, and additional third‑party integrations for accounting and CRM systems.[1]
+
+***
+
+## 3. System Architecture
+
+### 3.1 Architecture Overview  
+The system adopts a distributed microservices architecture with an API Gateway as the single entry point for client applications. Services communicate using synchronous REST APIs and asynchronous messaging via a message queue.[1]
+
+### 3.2 Architecture Pattern (Microservices)  
+Each microservice encapsulates a single business domain, has its own database, and can be developed, deployed, and scaled independently. Cross-cutting concerns such as authentication, logging, and monitoring are centralized where appropriate (e.g., in the gateway and shared libraries).[1]
+
+### 3.3 Key Components  
+- API Gateway (e.g., Kong or AWS API Gateway) for routing, rate limiting, and authentication.[1]
+- User Management & Authentication Service for users, roles, sessions, and tokens.[1]
+- Property Management Service for properties, units, images, and locations.[1]
+- Lease & Tenant Management Service for leases, applications, and related documents.[1]
+- Payment & Financial Service for payments, invoices, receipts, and financial reports.[1]
+- Maintenance & Communication Service for maintenance requests, work orders, messaging, and notifications.[1]
+- Message Queue (RabbitMQ) for event-driven communication.[1]
+- Databases (PostgreSQL) per service, plus cache and file storage.[1]
+
+### 3.4 High-Level Architecture Diagram  
+The architecture consists of client apps (web/mobile) calling the API Gateway, which routes requests to the appropriate microservices. Services publish and consume domain events via the message queue, and each reads/writes its own database.[1]
+
+### 3.5 Data Flow Overview  
+Typical flows include user registration and login, property creation by landlords or managers, lease creation and tenant onboarding, rent payments processed through the Payment service, and maintenance requests raised by tenants and handled by managers.[1]
+
+### 3.6 Third-Party Integrations  
+The system integrates with payment gateways (MOMO, OM, Stripe, PayPal), email/SMS providers (SendGrid/AWS SES, Twilio), and push notification services (Firebase Cloud Messaging). Future integrations may include document e‑signing providers and accounting systems.[1]
+
+***
+
+## 4. User Roles and Permissions
+
+### 4.1 Role Descriptions  
+- Tenant: Person or entity renting a property from a landlord.[1]
+- Landlord: Owner of one or more rentable properties.[1]
+- Property Manager: Professional managing day‑to‑day operations for landlords.[1]
+- Admin: System administrator managing the platform as a whole.[1]
+
+### 4.2 Responsibilities per Role  
+- Tenants: Pay rent, maintain property condition, report issues, and comply with lease terms.[1]
+- Landlords: Manage property listings, create leases, collect rent, and ensure legal compliance.[1]
+- Property Managers: Oversee daily operations, tenant relations, maintenance, and property inspections.[1]
+- Admins: Manage platform configuration, user accounts, security settings, and audit logs.[1]
+
+### 4.3 Permission Matrix  
+Typical permissions include:  
+- Tenants: View own lease, make payments, submit maintenance requests, view payment history, and message managers or landlords; no access to other tenants’ or landlords’ data.[1]
+- Landlords: Manage their own properties, create leases, view tenants in those properties, approve applications, view financial reports, and manage maintenance for their properties.[1]
+- Property Managers: Manage assigned properties across multiple landlords, handle tenants and maintenance, schedule viewings, and generate reports for landlords.[1]
+- Admins: Full platform access, including user and role management, system settings, payment gateway configuration, and access to all reports and audit logs.[1]
+
+### 4.4 Access Control Rules  
+Role-based access control (RBAC) is enforced via JWT tokens and permissions checked at the API Gateway and service level. Sensitive actions such as configuration changes or financial administration require elevated roles and may use MFA.[1]
+
+***
+
+## 5. Functional Requirements
+
+### 5.1 User Management  
+The system must support user registration, login, logout, password reset, profile management, role assignment, and session management. OAuth-based social login (e.g., Google and Facebook) is supported in addition to email/password authentication.[1]
+
+### 5.2 Property Management  
+The system must allow landlords and property managers to create, update, and delete properties and units, upload property images/documents, categorize properties, and manage availability and location-based search.[1]
+
+### 5.3 Lease & Tenant Management  
+The system must support tenant applications, tenant screening, lease agreement creation, renewal, termination, and document generation. It must handle move‑in/move‑out processes and manage templates for lease documents.[1]
+
+### 5.4 Payment & Billing  
+The system must process rent payments and related fees through integrated payment gateways, manage security deposits, calculate late fees, generate invoices and receipts, and produce financial reports.[1]
+
+### 5.5 Maintenance & Support  
+The system must allow tenants to submit maintenance requests (with attachments), enable managers to assign vendors and track work orders, and support complaint management and scheduling.[1]
+
+### 5.6 Notifications & Communications  
+The system must provide in‑app messaging, email/SMS notifications, and push notifications for key events (e.g., payment due, payment received, maintenance updates), and support a conversation history.[1]
+
+### 5.7 Reports & Analytics  
+The system must provide dashboards and exportable reports for occupancy, revenue, arrears, maintenance performance, and user activity by role.[1]
+
+### 5.8 Error Handling & Validation Rules  
+All APIs must validate inputs, return structured error responses, and log errors centrally. Business rules such as valid lease dates, payment amounts, and role constraints must be enforced consistently.[1]
+
+***
+
+## 6. Microservices Architecture
+
+### 6.1 Service Boundaries  
+- User/Auth Service: Authentication, authorization, roles, sessions.[1]
+- Property Service: Properties, units, images, documents.[1]
+- Lease/Tenant Service: Leases, tenant applications, lease documents.[1]
+- Payment Service: Payments, invoices, deposits, refunds, financial reports.[1]
+- Maintenance/Communication Service: Maintenance requests, vendors, messages, notifications, calendar.[1]
+
+### 6.2 Service Responsibilities  
+Responsibilities per service match the feature lists already defined for each developer in your documentation and are mapped to the above services.[1]
+
+### 6.3 Inter-Service Communication  
+Services use synchronous REST APIs for direct lookups (e.g., user validation, property details) and asynchronous events via RabbitMQ for domain events such as `user.registered`, `payment.received`, `lease.created`, `maintenance.requested`, and `property.created`.[1]
+
+### 6.4 Events and Message Queue  
+Publishing and subscribing to events decouples services and improves scalability, especially for notifications, billing updates, and audit logs.[1]
+
+### 6.5 API Gateway Overview  
+The API Gateway exposes a unified API surface, handles routing to services, enforces authentication and rate limiting, and standardizes error responses.[1]
+
+### 6.6 Database per Service Strategy  
+Each service owns its schema in PostgreSQL, preventing tight coupling between services. Cross-service queries rely on APIs or replicated data, not shared tables.[1]
+
+***
+
+## 7. API Specifications
+
+### 7.1 API Standards & Conventions  
+APIs are RESTful, use JSON payloads, and follow consistent naming conventions, versioning, and HTTP status codes.[1]
+
+### 7.2 Authentication Flow  
+- `POST /api/auth/register`: Register a user with email, password, and role.[1]
+- `POST /api/auth/login`: Authenticate and return access and refresh tokens.[1]
+- `POST /api/auth/refresh-token`: Issue new access token from refresh token.[1]
+- `POST /api/auth/logout`: Invalidate the current session.[1]
+
+### 7.3 User Service APIs  
+- `GET /api/users/profile`: Retrieve current user profile.[1]
+- `PUT /api/users/profile`: Update profile details.[1]
+- Password recovery and reset endpoints as described in the auth flow.[1]
+
+### 7.4 Property Service APIs  
+- `POST /api/properties`: Create property.[1]
+- `GET /api/properties`: List properties.[1]
+- `GET /api/properties/{id}`: Get property details.[1]
+- `PUT /api/properties/{id}`: Update property.[1]
+- `DELETE /api/properties/{id}`: Delete property.[1]
+- `GET /api/properties/search`: Search with filters.[1]
+- `POST /api/properties/{id}/units`: Add unit to property.[1]
+
+### 7.5 Lease Service APIs  
+- `POST /api/leases`: Create new lease.[1]
+- `GET /api/leases`: List leases.[1]
+- `GET /api/leases/{id}`: Lease details.[1]
+- `PUT /api/leases/{id}`: Update lease.[1]
+- `POST /api/leases/{id}/renew`: Renew lease.[1]
+- `POST /api/leases/{id}/terminate`: Terminate lease.[1]
+- `POST /api/tenants/apply`: Submit application.[1]
+
+### 7.6 Payment Service APIs  
+- `POST /api/payments/process`: Process payment.[1]
+- `GET /api/payments/history`: List payment history.[1]
+- `GET /api/payments/{id}/receipt`: Retrieve receipt.[1]
+- `POST /api/invoices/generate`: Generate invoice.[1]
+- `GET /api/payments/outstanding`: Get outstanding balances.[1]
+
+### 7.7 Maintenance Service APIs  
+- `POST /api/maintenance/requests`: Submit maintenance request.[1]
+- `GET /api/maintenance/requests`: List requests.[1]
+- `PUT /api/maintenance/requests/{id}`: Update status.[1]
+- `POST /api/maintenance/assign`: Assign vendor or manager.[1]
+- `POST /api/messages/send`, `GET /api/messages/conversations`: Messaging APIs.[1]
+- `POST /api/notifications/send`, `GET /api/calendar/appointments`: Notifications and scheduling.[1]
+
+### 7.8 Error Codes & Responses  
+Standard error formats and codes must be defined (e.g., validation errors, unauthorized, forbidden, not found, conflict, server error) and returned consistently by all services.[1]
+
+***
+
+## 8. Non-Functional Requirements
+
+### 8.1 Performance Requirements  
+The system must support concurrent access by multiple tenants and roles with acceptable response times for core operations such as login, property search, and payment processing.[1]
+
+### 8.2 Availability & Uptime  
+The platform should target high availability, using redundancy and health checks across microservices.[1]
+
+### 8.3 Scalability Requirements  
+Horizontal scaling at the service level should be possible based on load, particularly for high‑traffic services such as Property and Payment.[1]
+
+### 8.4 Security Requirements  
+Authentication uses JWT and optionally OAuth 2.0, with MFA for sensitive operations. Access is strictly role-based and audited.[1]
+
+### 8.5 Compliance & Data Protection  
+Sensitive data must be stored and transmitted securely, respecting local data protection regulations and minimizing data exposure.[1]
+
+### 8.6 Backup & Recovery  
+Regular database backups and tested restore procedures must be in place to protect against data loss.[1]
+
+### 8.7 Logging and Monitoring  
+Centralized logging, metrics, and alerting must be implemented to monitor service health, security events, and performance anomalies.[1]
+
+### 8.8 Usability Requirements  
+User interfaces should be intuitive and responsive on both web and mobile, with clear navigation for each role.[1]
+
+***
+
+## 9. Technology Stack
+
+### 9.1 Backend  
+Backend services are implemented in Python using FastAPI, with validation libraries such as Joi or Zod and JWT/OAuth 2.0 for security.[1]
+
+### 9.2 Frontend  
+Frontends include a mobile app built with React Native and web technologies such as Tailwind CSS and Vue.js, using Axios/React Query as API clients.[1]
+
+### 9.3 Databases  
+PostgreSQL is the primary relational database, with each service owning its own schema.[1]
+
+### 9.4 Payment Services  
+The system integrates with MOMO, OM, Stripe, and PayPal to support multiple payment options.[1]
+
+### 9.5 Communication Services  
+SendGrid or AWS SES handle emails, Twilio handles SMS, and Firebase Cloud Messaging is used for push notifications.[1]
+
+### 9.6 DevOps & Deployment Tools  
+The architecture supports containerized deployment with an API Gateway (e.g., Kong or AWS API Gateway) and CI/CD pipelines using standard DevOps tooling.[1]
+
+***
+
+## 10. Testing Strategy
+
+### 10.1 Testing Objectives  
+Testing verifies that business requirements are met, services interact correctly, non‑functional requirements are satisfied, and regressions are detected early.[1]
+
+### 10.2 Types of Tests  
+- Unit tests for individual components or functions.[1]
+- Integration tests for service‑to‑service interactions.[1]
+- API tests for endpoint behavior.[1]
+- End-to-end tests for full user flows.[1]
+- Load and performance tests.[1]
+- Security tests including vulnerability scanning.[1]
+
+### 10.3 Testing Tools  
+Backend tests use frameworks such as Pytest or Jest/Mocha; frontend tests use Jest and React Testing Library; API tests use Postman or Insomnia; load tests use JMeter or k6; security tests use OWASP ZAP or Burp Suite.[1]
+
+### 10.4 Test Coverage Targets  
+- Unit test coverage target of around 80% of critical code paths.[1]
+- Integration, E2E, and API tests cover major business flows such as registration, payment, and maintenance.[1]
+
+### 10.5 Bug Reporting and Tracking  
+Bugs are logged, prioritized, and tracked in a centralized issue management tool, following a defined workflow from detection to resolution.[1]
+
+***
+
+## 11. Deployment & Environment Setup
+
+### 11.1 Deployment Model  
+The system is deployed as a set of independent services behind an API Gateway, typically in a cloud environment.[1]
+
+### 11.2 Environment Structure (Dev / Test / Production)  
+Separate environments are maintained for development, testing, and production, each with its own configuration but aligned architecture.[1]
+
+### 11.3 CI/CD Pipeline  
+Automated pipelines build, test, and deploy services, enforcing code quality checks and automated test runs before promotion.[1]
+
+### 11.4 Configuration Management  
+Environment-specific settings (e.g., DB URLs, API keys) are managed securely through configuration files, environment variables, or secrets management services.[1]
+
+### 11.5 Rollback Strategy  
+Deployment strategies include the ability to roll back services to a stable version if issues are detected in production.[1]
+
+***
+
+## 12. Maintenance & Support
+
+### 12.1 Maintenance Procedures  
+Regular updates, security patches, and performance optimizations are planned and applied in line with release cycles.[1]
+
+### 12.2 Incident Management  
+Incidents are detected via monitoring, triaged by severity, and handled through a documented response process, including communication to stakeholders where needed.[1]
+
+### 12.3 Monitoring & Alerts  
+Dashboards and alerts track service health indicators such as latency, error rates, and resource usage.[1]
+
+### 12.4 Versioning Policy  
+APIs and services follow semantic versioning, and backward compatibility is maintained during minor updates where feasible.[1]
+
+### 12.5 End-User Support Process  
+Support channels (e.g., email or in‑app ticketing) allow users to report issues or request help, with SLAs defined per severity level.[1]
+
+***
+
+## 13. Appendix
+
+### 13.1 Glossary  
+Includes definitions of key domain terms such as lease, unit, tenant application, work order, and occupancy rate.[1]
+
+### 13.2 References  
+References include internal design documents, standards (e.g., OpenAPI/Swagger specs), and external documentation for integrated services (payment providers, email/SMS gateways).[1]
+
+### 13.3 Additional Diagrams  
+Supplementary diagrams may include detailed sequence diagrams for payment flows, maintenance workflows, and user registration.[1]
+
+### 13.4 Change Log  
+The change log records major document revisions, authors, dates, and summary of changes across project phases.[1]
+
+If you want, the next step can be to export specific sections (for example, 1–4) into your Word document with proper numbering and formatting.
+
+[1](https://ppl-ai-file-upload.s3.amazonaws.com/web/direct-files/attachments/158626150/35abb2e3-d165-4cec-8f6e-a674b3b302a8/GROUP-VI-DOCUMENTATION.docx)

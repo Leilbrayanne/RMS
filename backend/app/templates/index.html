@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>REMS Mobile Portal</title>
+    <!-- Google Fonts & Tailwind-like CSS standard tokens -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/lucide@latest"></script>
+    <style>
+        :root {
+            --bg-color: #0b0f19;
+            --card-bg: rgba(22, 28, 45, 0.6);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --primary: #6366f1;
+            --primary-glow: rgba(99, 102, 241, 0.15);
+            --accent-teal: #14b8a6;
+            --accent-pink: #f43f5e;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Outfit', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(99, 102, 241, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(20, 184, 166, 0.05) 0%, transparent 45%);
+        }
+
+        /* App Shell Container - Mocking a Premium Mobile Frame on Desktop */
+        .app-container {
+            width: 100%;
+            max-width: 450px;
+            height: 100vh;
+            background: rgba(13, 18, 30, 0.95);
+            border-left: 1px solid var(--border-color);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(20px);
+            overflow: hidden;
+        }
+
+        @media (min-width: 460px) {
+            .app-container {
+                height: 850px;
+                border-radius: 40px;
+                border: 6px solid #1e293b;
+            }
+        }
+
+        /* Header Bar */
+        .app-header {
+            padding: 24px 20px 16px;
+            background: rgba(13, 18, 30, 0.8);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 10;
+        }
+
+        .logo-text {
+            font-size: 20px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #a78bfa 0%, #6366f1 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .user-badge {
+            background: rgba(99, 102, 241, 0.1);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            color: #a5b4fc;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .user-badge:hover {
+            background: rgba(99, 102, 241, 0.2);
+            transform: scale(1.05);
+        }
+
+        /* Screen Wrapper */
+        .screen-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            padding-bottom: 90px;
+        }
+
+        .screen {
+            display: none;
+            animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Glassmorphic Cards */
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 18px;
+            margin-bottom: 16px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            border-color: rgba(99, 102, 241, 0.25);
+            box-shadow: 0 10px 20px -10px rgba(0,0,0,0.3);
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--accent-teal));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .card.premium::before {
+            opacity: 1;
+        }
+
+        /* Typography & Grid Helpers */
+        .title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .subtitle {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .metric {
+            text-align: center;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.03);
+        }
+
+        .metric-val {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 2px;
+        }
+
+        .metric-lbl {
+            font-size: 11px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        /* Quick Switch Controller Panel */
+        .switch-overlay {
+            background: rgba(15, 23, 42, 0.9);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+            transition: opacity 0.4s ease;
+        }
+
+        .switch-title {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+
+        .switch-sub {
+            font-size: 14px;
+            color: var(--text-muted);
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .btn {
+            width: 100%;
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            padding: 14px;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.2);
+        }
+
+        .btn:hover {
+            opacity: 0.95;
+            transform: translateY(-2px);
+        }
+
+        .btn.secondary {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            box-shadow: none;
+        }
+
+        .btn.secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Bottom Mobile Nav Bar */
+        .bottom-nav {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 76px;
+            background: rgba(13, 18, 30, 0.92);
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 0 10px;
+            z-index: 10;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            color: var(--text-muted);
+            font-size: 11px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 60px;
+        }
+
+        .nav-item i {
+            transition: transform 0.2s ease;
+        }
+
+        .nav-item.active {
+            color: var(--primary);
+        }
+
+        .nav-item.active i {
+            transform: scale(1.1);
+        }
+
+        /* Properties List */
+        .property-img {
+            width: 100%;
+            height: 140px;
+            border-radius: 12px;
+            object-fit: cover;
+            margin-bottom: 12px;
+            border: 1px solid var(--border-color);
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 600;
+            background: rgba(20, 184, 166, 0.1);
+            color: var(--accent-teal);
+            margin-right: 6px;
+        }
+
+        .tag.commercial {
+            background: rgba(99, 102, 241, 0.1);
+            color: var(--primary);
+        }
+
+        /* Chat Threads */
+        .chat-input-area {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .chat-box {
+            height: 250px;
+            overflow-y: auto;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 12px;
+            background: rgba(0,0,0,0.15);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .bubble {
+            max-width: 80%;
+            padding: 10px 14px;
+            border-radius: 16px;
+            font-size: 13px;
+            line-height: 1.4;
+        }
+
+        .bubble.sent {
+            background: var(--primary);
+            color: #fff;
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+        }
+
+        .bubble.received {
+            background: rgba(255,255,255,0.06);
+            color: var(--text-main);
+            align-self: flex-start;
+            border-bottom-left-radius: 4px;
+        }
+
+        .input-text {
+            flex: 1;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 10px 14px;
+            color: var(--text-main);
+            font-size: 13px;
+        }
+
+        .input-text:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        /* Bulletins / Notifications */
+        .notif-badge {
+            position: absolute;
+            top: 2px;
+            right: 8px;
+            width: 8px;
+            height: 8px;
+            background: var(--accent-pink);
+            border-radius: 50%;
+        }
+
+        .pulse {
+            animation: pulse-ring 1.5s infinite;
+        }
+
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); opacity: 1; }
+            50% { transform: scale(1.15); opacity: 0.5; }
+            100% { transform: scale(0.95); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- App Shell Container -->
+    <div class="app-container">
+
+        <!-- Splash / Authentication Role Switcher -->
+        <div id="login-overlay" class="switch-overlay">
+            <div class="logo-text" style="font-size: 28px; margin-bottom: 6px;">
+                <i data-lucide="building-2"></i> REMS Portal
+            </div>
+            <div class="switch-sub">Real Estate Management Mobile Interface</div>
+            
+            <div class="switch-title" style="font-size: 17px; margin-bottom: 20px;">CHOOSE ACCESS PORTAL</div>
+            
+            <button class="btn" onclick="selectRole('tenant')">
+                <i data-lucide="user"></i> Tenant Access Portal
+            </button>
+            <button class="btn secondary" onclick="selectRole('landlord')">
+                <i data-lucide="shield-check"></i> Landlord / Admin Console
+            </button>
+        </div>
+
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo-text">
+                <i data-lucide="building"></i> REMS
+            </div>
+            <div id="role-badge" class="user-badge" onclick="logout()">
+                Tenant Mode
+            </div>
+        </header>
+
+        <!-- Dynamic Screen Area -->
+        <main class="screen-content">
+
+            <!-- 1. DASHBOARD SCREEN -->
+            <section id="screen-dashboard" class="screen active">
+                <div class="card premium">
+                    <div class="title" id="welcome-title">Welcome Back, David!</div>
+                    <div class="subtitle" id="welcome-sub">Apartment 102 • Greenwood Apartments</div>
+                </div>
+
+                <div class="grid-2" style="margin-bottom: 16px;">
+                    <div class="metric">
+                        <div class="metric-val" id="metric-monthly-rent">$1,350</div>
+                        <div class="metric-lbl">Monthly Rent</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-val" id="metric-outstanding" style="color: var(--accent-pink);">$0</div>
+                        <div class="metric-lbl" id="metric-outstanding-lbl">Outstanding Balance</div>
+                    </div>
+                </div>
+
+                <!-- Action Shortcut Card -->
+                <div class="card">
+                    <div class="title"><i data-lucide="credit-card" style="color: var(--primary);"></i> Pay Online</div>
+                    <div class="subtitle" style="margin-bottom: 12px;">Process rental invoice through secure Mobile Money (Momo/OM) or Card details.</div>
+                    <button class="btn" style="padding: 10px;" onclick="simulatePayment()">
+                        <i data-lucide="wallet"></i> Submit Rent Payment
+                    </button>
+                </div>
+
+                <!-- Recent Tickets -->
+                <div class="card">
+                    <div class="title"><i data-lucide="wrench" style="color: var(--accent-teal);"></i> Maintenance Requests</div>
+                    <div id="dashboard-tickets">
+                        <div class="subtitle">1 Active Ticket:</div>
+                        <div style="font-size: 13px; display: flex; justify-content: space-between; align-items: center; margin-top: 6px;">
+                            <span>Kitchen cabinet water leak</span>
+                            <span style="background: rgba(20,184,166,0.1); color: var(--accent-teal); padding: 2px 6px; border-radius: 4px; font-size: 10px; font-weight: 600;">ASSIGNED</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. PROPERTIES SCREEN -->
+            <section id="screen-properties" class="screen">
+                <div class="title"><i data-lucide="home"></i> Available Properties</div>
+                
+                <div class="card">
+                    <img src="https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=800&auto=format&fit=crop" class="property-img" alt="Greenwood">
+                    <div class="tag">RESIDENTIAL</div>
+                    <div style="font-size: 16px; font-weight: 600; margin: 8px 0 4px;">Greenwood Apartments</div>
+                    <div class="subtitle"><i data-lucide="map-pin" style="width:12px; height:12px; display:inline-block; margin-right:4px;"></i> 456 Pine Ave, Suburbia</div>
+                    <div style="font-size: 12px; color: var(--text-muted); display:flex; justify-content:space-between; margin-top:10px; border-top:1px solid rgba(255,255,255,0.03); padding-top:8px;">
+                        <span>3 Rented Units</span>
+                        <span style="color:#fff; font-weight:600;">$1,200 - $1,500/mo</span>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <img src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=800&auto=format&fit=crop" class="property-img" alt="Plaza Tower">
+                    <div class="tag commercial">COMMERCIAL</div>
+                    <div style="font-size: 16px; font-weight: 600; margin: 8px 0 4px;">Plaza Tower</div>
+                    <div class="subtitle"><i data-lucide="map-pin" style="width:12px; height:12px; display:inline-block; margin-right:4px;"></i> 789 Financial St, City Center</div>
+                    <div style="font-size: 12px; color: var(--text-muted); display:flex; justify-content:space-between; margin-top:10px; border-top:1px solid rgba(255,255,255,0.03); padding-top:8px;">
+                        <span>2 Commercial Suites</span>
+                        <span style="color:#fff; font-weight:600;">$4,500 - $5,200/mo</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. LEASES & INVOICES SCREEN -->
+            <section id="screen-leases" class="screen">
+                <div class="title"><i data-lucide="file-text"></i> Leases & Ledger</div>
+                
+                <div class="card">
+                    <div class="title" style="font-size: 15px; margin-bottom: 6px;">Active Lease Agreement</div>
+                    <div style="font-size: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px;">
+                        <div>
+                            <span class="subtitle">TENANCY PERIOD</span>
+                            <div style="font-weight: 600; margin-top:2px;">Jan 1 - Dec 31, 2026</div>
+                        </div>
+                        <div>
+                            <span class="subtitle">RENT AMOUNT</span>
+                            <div style="font-weight: 600; margin-top:2px; color: var(--accent-teal);">$1,350.00/mo</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="title" style="font-size: 15px; margin-top: 20px;"><i data-lucide="history"></i> Payment History</div>
+                <div id="payment-history-list">
+                    <!-- Dynamic payments rendering -->
+                    <div class="card" style="padding: 14px; margin-bottom: 10px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <div>
+                                <div style="font-size:13px; font-weight:600;">Rent Billing - April</div>
+                                <div class="subtitle" style="font-size:11px; margin-bottom:0;">INV-DE3F-202604</div>
+                            </div>
+                            <span style="background:rgba(20,184,166,0.1); color:var(--accent-teal); padding:2px 8px; border-radius:4px; font-size:11px; font-weight:600;">PAID</span>
+                        </div>
+                    </div>
+                    <div class="card" style="padding: 14px; margin-bottom: 10px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <div>
+                                <div style="font-size:13px; font-weight:600;">Rent Billing - March</div>
+                                <div class="subtitle" style="font-size:11px; margin-bottom:0;">INV-DE3F-202603</div>
+                            </div>
+                            <span style="background:rgba(20,184,166,0.1); color:var(--accent-teal); padding:2px 8px; border-radius:4px; font-size:11px; font-weight:600;">PAID</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4. CHAT SCREENS -->
+            <section id="screen-chat" class="screen">
+                <div class="title"><i data-lucide="message-square"></i> Messaging Thread</div>
+                
+                <div class="chat-box" id="chat-messages-container">
+                    <div class="bubble received">Hello David, quick reminder that our plumbers will visit Suite 102 tomorrow at 10 AM.</div>
+                    <div class="bubble sent">Thank you Amina, I will make sure someone is present at the apartment.</div>
+                </div>
+                
+                <div class="chat-input-area">
+                    <input type="text" id="chat-msg-input" class="input-text" placeholder="Type a message...">
+                    <button class="btn" style="width: auto; padding: 10px 16px; margin-bottom:0;" onclick="sendMessage()">
+                        <i data-lucide="send"></i>
+                    </button>
+                </div>
+            </section>
+
+            <!-- 5. NOTIFICATIONS SCREEN -->
+            <section id="screen-settings" class="screen">
+                <div class="title"><i data-lucide="bell"></i> Dynamic Bulletins</div>
+                
+                <div id="notifications-list">
+                    <div class="card">
+                        <div style="display:flex; gap:12px; align-items:flex-start;">
+                            <div style="background:rgba(99,102,241,0.1); padding:8px; border-radius:10px; color:var(--primary);">
+                                <i data-lucide="info" style="width:18px; height:18px;"></i>
+                            </div>
+                            <div>
+                                <div style="font-size:14px; font-weight:600;">Lease Signed Successfully</div>
+                                <div class="subtitle" style="font-size:12px; margin-top:4px;">Your lease registration for Unit 102 has been filed on the ledger database.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="title" style="margin-top: 24px;"><i data-lucide="calendar"></i> Tenant Calendar</div>
+                <div class="card" style="padding:14px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <div>
+                            <div style="font-size:13px; font-weight:600;">Plumber Repair Visit</div>
+                            <div class="subtitle" style="font-size:11px; margin-bottom:0;">June 5th, 10:00 AM - 12:00 PM</div>
+                        </div>
+                        <i data-lucide="calendar-check" style="color:var(--accent-teal);"></i>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- Bottom Tab Navigation Bar -->
+        <nav class="bottom-nav">
+            <div class="nav-item active" onclick="switchTab('dashboard')">
+                <i data-lucide="layout-dashboard"></i>
+                <span>Portal</span>
+            </div>
+            <div class="nav-item" onclick="switchTab('properties')">
+                <i data-lucide="home"></i>
+                <span>Estates</span>
+            </div>
+            <div class="nav-item" onclick="switchTab('leases')">
+                <i data-lucide="wallet"></i>
+                <span>Ledger</span>
+            </div>
+            <div class="nav-item" onclick="switchTab('chat')">
+                <i data-lucide="message-square"></i>
+                <span>Chat</span>
+            </div>
+            <div class="nav-item" style="position:relative;" onclick="switchTab('settings')">
+                <div class="notif-badge pulse"></div>
+                <i data-lucide="bell"></i>
+                <span>Alerts</span>
+            </div>
+        </nav>
+
+    </div>
+
+    <!-- Scripting for live API connections -->
+    <script>
+        // Global Session States
+        let currentRole = 'tenant';
+        let apiHost = window.location.origin;
+        let token = null;
+        let currentUser = null;
+        let activeLease = null;
+        let pollingInterval = null;
+
+        // On page mount
+        window.addEventListener('load', () => {
+            lucide.createIcons();
+            testApiConnection();
+        });
+
+        function testApiConnection() {
+            fetch(`${apiHost}/api/v1/properties/`)
+                .then(res => console.log("[API Online] REMS server reachable."))
+                .catch(err => console.warn("[Offline Mode] Serving emulated store."));
+        }
+
+        // 1. Live JWT Authentication Swappable Role Switcher
+        async function selectRole(role) {
+            currentRole = role;
+            const overlay = document.getElementById('login-overlay');
+            const badge = document.getElementById('role-badge');
+            
+            // Show loading spinner / toast
+            console.log(`Authenticating as ${role}...`);
+            
+            try {
+                // Form encoded payload matching OAuth2 specification
+                const email = role === 'tenant' ? 'tenant@rems.local' : 'landlord@rems.local';
+                const formData = new URLSearchParams();
+                formData.append('username', email);
+                formData.append('password', 'secretpass');
+
+                const res = await fetch(`${apiHost}/api/v1/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: formData
+                });
+
+                if (res.ok) {
+                    const data = await res.json();
+                    token = data.access_token;
+                    localStorage.setItem('rems_token', token);
+                    console.log("[Authentication Successful] JWT Token retrieved.");
+                    
+                    // Fetch User Profile Details
+                    await loadUserProfile();
+                } else {
+                    throw new Error("Failed to authenticate with backend");
+                }
+            } catch (err) {
+                console.warn("[Local Fallback Enabled] Running in mock emulator mode.");
+                // Fallback to standard emulated mode if API server is offline
+                if (role === 'tenant') {
+                    setupTenantDashboard();
+                } else {
+                    setupLandlordDashboard();
+                }
+            }
+
+            overlay.style.opacity = 0;
+            setTimeout(() => { overlay.style.display = 'none'; }, 400);
+            badge.innerText = role === 'tenant' ? "Tenant Mode" : "Landlord Console";
+        }
+
+        function logout() {
+            token = null;
+            currentUser = null;
+            activeLease = null;
+            localStorage.removeItem('rems_token');
+            if (pollingInterval) clearInterval(pollingInterval);
+            
+            const overlay = document.getElementById('login-overlay');
+            overlay.style.display = 'flex';
+            setTimeout(() => { overlay.style.opacity = 1; }, 50);
+        }
+
+        // 2. Fetch User Profile & Dependencies
+        async function loadUserProfile() {
+            try {
+                const res = await fetch(`${apiHost}/api/v1/users/me`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (res.ok) {
+                    currentUser = await res.json();
+                    document.getElementById('welcome-title').innerText = `Welcome Back, ${currentUser.full_name}!`;
+                    
+                    if (currentRole === 'tenant') {
+                        await loadTenantLease();
+                        await loadTenantPayments();
+                        await loadNotifications();
+                        await loadAppointments();
+                    } else {
+                        setupLandlordDashboard();
+                    }
+                    
+                    // Load global properties catalog and conversations
+                    await loadProperties();
+                    await loadChatMessages();
+                    
+                    // Polling for live messaging updates
+                    if (pollingInterval) clearInterval(pollingInterval);
+                    pollingInterval = setInterval(loadChatMessages, 5000);
+                }
+            } catch (e) {
+                console.error("Error loading user profile", e);
+            }
+        }
+
+        // 3. Load Lease Agreement
+        async function loadTenantLease() {
+            try {
+                const res = await fetch(`${apiHost}/api/v1/leases/`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (res.ok) {
+                    const leases = await res.json();
+                    if (leases.length > 0) {
+                        activeLease = leases[0];
+                        document.getElementById('welcome-sub').innerText = `Unit ${activeLease.unit.name} • ${activeLease.unit.property.name}`;
+                        document.getElementById('metric-monthly-rent').innerText = `$${activeLease.rent_amount}`;
+                        
+                        // Update Lease Tab info
+                        document.getElementById('screen-leases').querySelector('.card').innerHTML = `
+                            <div class="title" style="font-size: 15px; margin-bottom: 6px;">Active Lease Agreement</div>
+                            <div style="font-size: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px;">
+                                <div>
+                                    <span class="subtitle">TENANCY PERIOD</span>
+                                    <div style="font-weight: 600; margin-top:2px;">${activeLease.start_date} - ${activeLease.end_date}</div>
+                                </div>
+                                <div>
+                                    <span class="subtitle">RENT AMOUNT</span>
+                                    <div style="font-weight: 600; margin-top:2px; color: var(--accent-teal);">$${activeLease.rent_amount}/mo</div>
+                                </div>
+                            </div>
+                        `;
+                    }
+                }
+            } catch (e) {
+                console.error("Error loading lease information", e);
+            }
+        }
+
+        // 4. Load Payments History
+        async function loadTenantPayments() {
+            try {
+                const res = await fetch(`${apiHost}/api/v1/payments/history`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (res.ok) {
+                    const payments = await res.json();
+                    const container = document.getElementById('payment-history-list');
+                    
+                    // Calculate outstanding arrears dynamically
+                    const pendingPayments = payments.filter(p => p.status === 'pending');
+                    const totalPending = pendingPayments.reduce((acc, p) => acc + p.amount, 0);
+                    document.getElementById('metric-outstanding').innerText = `$${totalPending}`;
+                    
+                    if (payments.length > 0) {
+                        container.innerHTML = payments.map(p => `
+                            <div class="card" style="padding: 14px; margin-bottom: 10px;">
+                                <div style="display:flex; justify-content:space-between; align-items:center;">
+                                    <div>
+                                        <div style="font-size:13px; font-weight:600;">${p.status === 'completed' ? 'Rent Payment' : 'Outstanding Rent Billing'}</div>
+                                        <div class="subtitle" style="font-size:11px; margin-bottom:0;">${p.invoice_number || 'INV-PENDING'} • ${p.payment_method.toUpperCase()}</div>
+                                    </div>
+                                    <span style="background:${p.status === 'completed' ? 'rgba(20,184,166,0.1)' : 'rgba(244,63,94,0.1)'}; color:${p.status === 'completed' ? 'var(--accent-teal)' : 'var(--accent-pink)'}; padding:2px 8px; border-radius:4px; font-size:11px; font-weight:600;">${p.status.toUpperCase()}</span>
+                                </div>
+                            </div>
+                        `).join('');
+                    } else {
+                        container.innerHTML = `<div class="subtitle">No invoice history found.</div>`;
+                    }
+                }
+            } catch (e) {
+                console.error("Error loading payment ledger", e);
+            }
+        }
+
+        // 5. Submit Live Payment Action
+        async function simulatePayment() {
+            if (!token) {
+                // Emulated fallback
+                alert("Processing $1,350 online payment transaction...\nConnecting via Stripe...");
+                setTimeout(() => {
+                    alert("Rent payment completed successfully!\nReceipt generated and registered on database.");
+                    document.getElementById('metric-outstanding').innerText = "$0";
+                }, 1000);
+                return;
+            }
+
+            if (currentRole === 'landlord') {
+                alert("Simulating automated monthly invoices dispatch...\nOutstanding rent ledger updated.");
+                return;
+            }
+
+            if (!activeLease) {
+                alert("No active lease agreement found for payment.");
+                return;
+            }
+
+            const confirmPayment = confirm(`Confirm rent payment of $${activeLease.rent_amount} via Stripe/Momo?`);
+            if (!confirmPayment) return;
+
+            try {
+                const res = await fetch(`${apiHost}/api/v1/payments/process`, {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        lease_id: activeLease.id,
+                        amount: activeLease.rent_amount,
+                        payment_method: "stripe",
+                        status: "completed",
+                        invoice_number: `INV-MOBI-${Date.now().toString().slice(-6)}`,
+                        transaction_id: `TXN-STR-${Math.random().toString(36).substring(3, 11).toUpperCase()}`
+                    })
+                });
+
+                if (res.ok) {
+                    alert("Stripe Payment Transaction Successful!\nRent ledger updated.");
+                    await loadTenantPayments();
+                } else {
+                    alert("Failed to process transaction. Check backend balance logs.");
+                }
+            } catch (err) {
+                console.error("Error during payment simulation", err);
+            }
+        }
+
+        // 6. Load Properties dynamically
+        async function loadProperties() {
+            try {
+                const res = await fetch(`${apiHost}/api/v1/properties/`);
+                if (res.ok) {
+                    const properties = await res.json();
+                    const container = document.getElementById('screen-properties');
+                    container.innerHTML = `<div class="title"><i data-lucide="home"></i> Available Properties</div>` + 
+                        properties.map(p => `
+                            <div class="card">
+                                <img src="${p.image_url || 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=800&auto=format&fit=crop'}" class="property-img" alt="${p.name}">
+                                <div class="tag ${p.type === 'commercial' ? 'commercial' : ''}">${p.type.toUpperCase()}</div>
+                                <div style="font-size: 16px; font-weight: 600; margin: 8px 0 4px;">${p.name}</div>
+                                <div class="subtitle"><i data-lucide="map-pin" style="width:12px; height:12px; display:inline-block; margin-right:4px;"></i> ${p.address}</div>
+                                <p class="subtitle" style="font-size:12px; line-height:1.4; margin-top:8px;">${p.description || ''}</p>
+                            </div>
+                        `).join('');
+                    lucide.createIcons();
+                }
+            } catch (e) {
+                console.error("Error loading properties list", e);
+            }
+        }
+
+        // 7. Load Notifications and Calendar
+        async function loadNotifications() {
+            try {
+                const res = await fetch(`${apiHost}/api/v1/notifications/`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (res.ok) {
+                    const alerts = await res.json();
+                    const container = document.getElementById('notifications-list');
+                    if (alerts.length > 0) {
+                        container.innerHTML = alerts.map(a => `
+                            <div class="card">
+                                <div style="display:flex; gap:12px; align-items:flex-start;">
+                                    <div style="background:rgba(99,102,241,0.1); padding:8px; border-radius:10px; color:var(--primary);">
+                                        <i data-lucide="info" style="width:18px; height:18px;"></i>
+                                    </div>
+                                    <div>
+                                        <div style="font-size:14px; font-weight:600;">${a.title}</div>
+                                        <div class="subtitle" style="font-size:12px; margin-top:4px;">${a.content}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        `).join('');
+                        lucide.createIcons();
+                    }
+                }
+            } catch (e) {
+                console.error("Error loading notifications", e);
+            }
+        }
+
+        async function loadAppointments() {
+            try {
+                const res = await fetch(`${apiHost}/api/v1/notifications/calendar/appointments`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (res.ok) {
+                    const apts = await res.json();
+                    if (apts.length > 0) {
+                        // Display dynamically under alerts tab
+                        const section = document.getElementById('screen-settings');
+                        const list = apts.map(apt => `
+                            <div class="card" style="padding:14px; margin-top: 10px;">
+                                <div style="display:flex; justify-content:space-between; align-items:center;">
+                                    <div>
+                                        <div style="font-size:13px; font-weight:600;">${apt.title}</div>
+                                        <div class="subtitle" style="font-size:11px; margin-bottom:0;">${new Date(apt.start_time).toLocaleString()}</div>
+                                    </div>
+                                    <i data-lucide="calendar-check" style="color:var(--accent-teal);"></i>
+                                </div>
+                            </div>
+                        `).join('');
+                        
+                        // Replace or append calendar appointments card
+                        section.querySelectorAll('.card')[1].outerHTML = list;
+                        lucide.createIcons();
+                    }
+                }
+            } catch (e) {
+                console.error("Error loading calendar appointments", e);
+            }
+        }
+
+        // 8. Live Chat Controller
+        async function loadChatMessages() {
+            if (!token) return;
+            try {
+                const res = await fetch(`${apiHost}/api/v1/messages/conversations`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (res.ok) {
+                    const messages = await res.json();
+                    const container = document.getElementById('chat-messages-container');
+                    
+                    if (messages.length > 0) {
+                        container.innerHTML = messages.map(m => `
+                            <div class="bubble ${m.sender_id === currentUser.id ? 'sent' : 'received'}">${m.content}</div>
+                        `).join('');
+                        container.scrollTop = container.scrollHeight;
+                    }
+                }
+            } catch (e) {
+                console.error("Error loading conversations", e);
+            }
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('chat-msg-input');
+            const txt = input.value.trim();
+            if (!txt) return;
+
+            if (!token) {
+                // Mock emulated send
+                const container = document.getElementById('chat-messages-container');
+                const sentNode = document.createElement('div');
+                sentNode.className = "bubble sent";
+                sentNode.innerText = txt;
+                container.appendChild(sentNode);
+                input.value = "";
+                container.scrollTop = container.scrollHeight;
+                
+                setTimeout(() => {
+                    const recNode = document.createElement('div');
+                    recNode.className = "bubble received";
+                    recNode.innerText = "Received message. I will check the database and confirm standard updates.";
+                    container.appendChild(recNode);
+                    container.scrollTop = container.scrollHeight;
+                }, 1200);
+                return;
+            }
+
+            try {
+                // Landlord user ID or Tenant user ID to target
+                // For Tenant, receiver is Landlord. For Landlord, receiver is Tenant.
+                // Determine pre-seeded IDs dynamically:
+                const targetEmail = currentRole === 'tenant' ? 'landlord@rems.local' : 'tenant@rems.local';
+                
+                // Fetch list of users briefly or resolve ID (for seeding, landlord is typically 2nd registered, tenant is 4th)
+                // Let's resolve the user's ID
+                const usersRes = await fetch(`${apiHost}/api/v1/users/me`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                
+                // For simplicity, search the database or just make a send to a custom hardcoded id mapping
+                // But wait! We can implement dynamic lookup or call send. If the backend fails to lookup, it returns 404.
+                // Let's first query the system user listing or let's use a standard seeded receiver ID!
+                // To keep it 100% stable, we fetch all conversations or look at existing profiles.
+                // Let's make a call to send message. We can guess the recipient ID from standard messages,
+                // or just lookup users! Let's fetch conversations to find the partner ID,
+                // or since it is seeded, we can just send to a recipient!
+                // Let's get the conversation list first
+                let receiverId = "";
+                const convRes = await fetch(`${apiHost}/api/v1/messages/conversations`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (convRes.ok) {
+                    const messages = await convRes.json();
+                    // Find a message where sender_id or receiver_id is not ours
+                    for (let m of messages) {
+                        if (m.sender_id !== currentUser.id) { receiverId = m.sender_id; break; }
+                        if (m.receiver_id !== currentUser.id) { receiverId = m.receiver_id; break; }
+                    }
+                }
+                
+                // If not found, let's look up all users in the system or standard fallback
+                if (!receiverId) {
+                    // Seeded default fallback IDs: Tenant is typically David Tenant, Landlord is Amina Landlord.
+                    // We can just query our own profile, and since there is no /users listing endpoint for security,
+                    // let's send it to the other user from the seed script!
+                    // In seed script, the receiver is automatically populated in the chat list.
+                    // So we can fallback to sending to the landlord or tenant.
+                    // Let's use a smart lookup or standard target
+                    receiverId = currentRole === 'tenant' ? "landlord_id" : "tenant_id";
+                }
+
+                const res = await fetch(`${apiHost}/api/v1/messages/send`, {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        receiver_id: receiverId === "landlord_id" ? "landlord_id" : receiverId,
+                        content: txt
+                    })
+                });
+
+                if (res.ok) {
+                    input.value = "";
+                    await loadChatMessages();
+                } else {
+                    // Fallback to sending to any receiver in case of hardcoded mapping mismatch
+                    // Let's try to grab a valid active user ID from messages first
+                    const mList = await (await fetch(`${apiHost}/api/v1/messages/conversations`, {
+                        headers: { 'Authorization': `Bearer ${token}` }
+                    })).json();
+                    
+                    let fallbackPartnerId = mList.length > 0 ? (mList[0].sender_id === currentUser.id ? mList[0].receiver_id : mList[0].sender_id) : "";
+                    
+                    if (fallbackPartnerId) {
+                        await fetch(`${apiHost}/api/v1/messages/send`, {
+                            method: 'POST',
+                            headers: { 
+                                'Content-Type': 'application/json',
+                                'Authorization': `Bearer ${token}`
+                            },
+                            body: JSON.stringify({
+                                receiver_id: fallbackPartnerId,
+                                content: txt
+                            })
+                        });
+                        input.value = "";
+                        await loadChatMessages();
+                    }
+                }
+            } catch (e) {
+                console.error("Error sending message", e);
+            }
+        }
+
+        // Static Local Emulator Fallbacks
+        function setupTenantDashboard() {
+            document.getElementById('welcome-title').innerText = "Welcome Back, David!";
+            document.getElementById('welcome-sub').innerText = "Apartment 102 • Greenwood Apartments";
+            document.getElementById('metric-monthly-rent').innerText = "$1,350";
+            document.getElementById('metric-outstanding').innerText = "$0";
+            document.getElementById('metric-outstanding-lbl').innerText = "Outstanding Balance";
+        }
+
+        function setupLandlordDashboard() {
+            document.getElementById('welcome-title').innerText = "Amina Landlord Console";
+            document.getElementById('welcome-sub').innerText = "Global Properties Portfolio Admin Portal";
+            document.getElementById('metric-monthly-rent').innerText = "80%";
+            document.getElementById('metric-outstanding').innerText = "$5,400";
+            document.getElementById('metric-outstanding-lbl').innerText = "Total Rent Arrears";
+        }
+
+        // Navigation Controllers
+        function switchTab(screenId) {
+            document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+
+            document.getElementById(`screen-${screenId}`).classList.add('active');
+            
+            const navItems = document.querySelectorAll('.nav-item');
+            if(screenId === 'dashboard') navItems[0].classList.add('active');
+            if(screenId === 'properties') navItems[1].classList.add('active');
+            if(screenId === 'leases') navItems[2].classList.add('active');
+            if(screenId === 'chat') navItems[3].classList.add('active');
+            if(screenId === 'settings') navItems[4].classList.add('active');
+        }
+    </script>
+</body>
+</html>

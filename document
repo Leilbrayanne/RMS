@@ -1,0 +1,35 @@
+In simple words, **REMS** (Real Estate Management System) is a digital portal that helps people manage rental properties (like apartments, villas, and condos) in Douala, Cameroon. 
+
+Because it is built for Cameroon, it uses **FCFA** (local currency), supports both **English and French**, and allows people to pay rent using local mobile payments like **MTN Mobile Money** and **Orange Money**.
+
+---
+
+### The Different Actors (Users)
+
+The system is designed for **two main groups of people** who log in and interact with each other:
+
+#### 1. The Landlord (Le Propriétaire) 🔑
+*The Owner / Property Manager*
+* **Their Goal**: To run their real estate business smoothly, collect rent, and keep properties in good shape.
+* **What they can do**:
+  * **Properties**: Add new houses or apartments to their portfolio, edit details, or remove them.
+  * **Tenants**: Onboard new residents, sign rental leases, and see who has paid rent on time.
+  * **Maintenance**: View a work-board (Kanban board) of repair tickets submitted by tenants and assign technicians to resolve them.
+  * **Finance**: Track all cash flow—viewing total rental income, operating expenses (like paying repair bills), and net profits in FCFA.
+
+#### 2. The Tenant (Le Locataire) 🏠
+*The Resident / Renter*
+* **Their Goal**: To easily manage their living space, pay rent on time, and request quick repairs.
+* **What they can do**:
+  * **Home Details**: View their specific assigned apartment, lease start/end dates, and monthly rent costs.
+  * **Make Payments**: Open a payment portal to pay their rent instantly using **MTN MoMo**, **Orange Money**, or a Credit Card.
+  * **Report Problems**: If something breaks (like a leaking pipe or electrical issue), they can type up a quick ticket, set a priority (Low, Medium, High), and send it straight to the Landlord's dashboard.
+
+---
+
+### How they interact together (An Example):
+1. **The Landlord** lists a vacant penthouse in Douala and signs a lease for **Alexandra (The Tenant)**.
+2. **Alexandra (The Tenant)** logs in, sees her apartment details, and pays her first month's rent using **MTN Mobile Money**. 
+3. The system automatically notifies the **Landlord** and updates the financial spreadsheet.
+4. Later, Alexandra's water heater stops working. She submits a **High Priority repair ticket**. 
+5. The **Landlord** sees this ticket, moves it to "In Progress," resolves it, and the system automatically logs the repair cost as an expense!
